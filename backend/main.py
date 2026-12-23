@@ -67,6 +67,12 @@ def music_search(type: Literal["artist", "release", "recording"] = "release", q:
         raise HTTPException(400, "Search query is empty")
     return _musicbrainz_get(f"{type}/?query={quote(safe_q, safe='')}&limit={limit}")
 
+@app.get("/api/music/artist/{mbid}")
+def artist_detail(mbid: str):
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", mbid):
+        raise HTTPException(400, "Invalid MusicBrainz artist ID")
+    return _musicbrainz_get(f"artist/{mbid}?inc=release-groups+aliases+genres+tags+url-rels")
+
 @app.get("/api/music/release/{mbid}")
 def release_detail(mbid: str):
     if not re.fullmatch(r"[0-9a-fA-F-]{36}", mbid):
