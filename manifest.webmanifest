@@ -1,0 +1,10 @@
+{
+  "name": "VIBE Music Library",
+  "short_name": "VIBE",
+  "description": "Local-first music library and streaming player",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": []
+}
