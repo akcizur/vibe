@@ -21,6 +21,9 @@ python -m http.server 8080
 
 Open http://localhost:8080.
 
+## GitHub Pages
+The repository includes an Actions deployment workflow. Enable Pages once in **Settings → Pages → Build and deployment → Source: GitHub Actions**. The workflow then publishes the static frontend on pushes to `main`. The optional Python backend is not hosted by GitHub Pages and must run separately.
+
 ## Optional backend
 Python 3.11+ recommended.
 
