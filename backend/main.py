@@ -5,7 +5,7 @@ import os
 import re
 import socket
 import time
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote
 from typing import Literal
 import httpx
 from fastapi import FastAPI, HTTPException, Query
@@ -65,7 +65,7 @@ def music_search(type: Literal["artist", "release", "recording"] = "release", q:
     safe_q = q.replace("\n", " ").strip()
     if not safe_q:
         raise HTTPException(400, "Search query is empty")
-    return _musicbrainz_get(f"{type}/?query={safe_q}&limit={limit}")
+    return _musicbrainz_get(f"{type}/?query={quote(safe_q, safe='')}&limit={limit}")
 
 @app.get("/api/music/release/{mbid}")
 def release_detail(mbid: str):
@@ -83,7 +83,7 @@ def online_search(q: str = Query(min_length=1, max_length=200), limit: int = Que
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             data = ydl.extract_info(f"ytsearch{limit}:{q}", download=False)
-        return {"results": [{"id": x.get("id"), "title": x.get("title"), "url": x.get("webpage_url") or x.get("url"), "duration": x.get("duration"), "uploader": x.get("uploader"), "thumbnail": x.get("thumbnail"), "source": x.get("extractor")} for x in (data or {}).get("entries", []) if x]}
+        return {"results": [{"id": x.get("id"), "title": x.get("title"), "url": x.get("webpage_url") or (x.get("url") if str(x.get("url") or "").startswith("http") else (f"https://www.youtube.com/watch?v={x.get('id')}" if x.get("id") else None)), "duration": x.get("duration"), "uploader": x.get("uploader"), "thumbnail": x.get("thumbnail"), "source": x.get("extractor")} for x in (data or {}).get("entries", []) if x]}
     except Exception as exc:
         raise HTTPException(502, f"yt-dlp search failed: {type(exc).__name__}")
 
